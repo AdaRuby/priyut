@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2>Панель управления и аналитики приюта</h2>
+  <div>
+    <a href="{{ url_for('admin.add_animal') }}" class="btn btn-success btn-sm">+ Принять животное</a>
+    <a href="{{ url_for('admin.requests_list') }}" class="btn btn-warning btn-sm">Заявки ({{ pending_requests_count }})</a>
+  </div>
+</div>
+
+<form method="get" class="row g-2 bg-white p-3 rounded shadow-sm mb-4">
+  <div class="col-md-4"><label class="small text-muted">Период с:</label><input type="date" name="date_from" value="{{ date_from }}" class="form-control"></div>
+  <div class="col-md-4"><label class="small text-muted">Период по:</label><input type="date" name="date_to" value="{{ date_to }}" class="form-control"></div>
+  <div class="col-md-4 d-flex align-items-end"><button type="submit" class="btn btn-primary w-100">Сформировать отчёты</button></div>
+</form>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="card text-bg-primary shadow-sm"><div class="card-body"><h6>Поступило за период</h6><h2>{{ arrived_period }}</h2></div></div>
+  </div>
+  <div class="col-md-4">
+    <div class="card text-bg-success shadow-sm"><div class="card-body"><h6>Пристроено за период</h6><h2>{{ adopted_period }}</h2></div></div>
+  </div>
+  <div class="col-md-4">
+    <div class="card text-bg-warning shadow-sm"><div class="card-body"><h6>Заявок на рассмотрении</h6><h2>{{ pending_requests_count }}</h2></div></div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-md-6">
+    <div class="card shadow-sm">
+      <div class="card-header fw-bold">Востребованные породы (по заявкам за период)</div>
+      <div class="card-body p-0">
+        <table class="table table-sm mb-0">
+          <thead><tr><th>Вид</th><th>Порода</th><th>Заявок</th></tr></thead>
+          <tbody>
+            {% for b in popular_breeds %}
+            <tr><td>{{ b.species_name }}</td><td>{{ b.breed_name }}</td><td><strong>{{ b.req_count }}</strong></td></tr>
+            {% else %}
+            <tr><td colspan="3" class="text-center text-muted">Нет данных за период</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-6">
+    <div class="card shadow-sm">
+      <div class="card-header fw-bold">Загруженность вольеров приюта</div>
+      <div class="card-body p-0">
+        <table class="table table-sm mb-0">
+          <thead><tr><th>Вольер</th><th>Сектор</th><th>Места</th><th>Загрузка</th></tr></thead>
+          <tbody>
+            {% for c in cage_stats %}
+            <tr><td>{{ c.code }}</td><td>{{ c.location }}</td><td>{{ c.occupancy }}/{{ c.capacity }}</td><td>{{ c.percent }}%</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12">
+    <div class="card shadow-sm">
+      <div class="card-header fw-bold">Нагрузка на сотрудников и волонтёров</div>
+      <div class="card-body p-0">
+        <table class="table table-sm mb-0">
+          <thead><tr><th>ФИО</th><th>Роль</th><th>Курируемых животных</th><th>Назначено смен</th></tr></thead>
+          <tbody>
+            {% for s in staff_load %}
+            <tr><td>{{ s.full_name }}</td><td>{{ s.role }}</td><td>{{ s.animals_count }}</td><td>{{ s.shifts_count }}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

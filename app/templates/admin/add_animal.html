@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-7">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h3 class="mb-3">Регистрация нового животного</h3>
+        <form method="post">
+          <div class="row g-2 mb-2">
+            <div class="col-md-6"><label class="form-label">Кличка *</label><input type="text" name="name" class="form-control" required></div>
+            <div class="col-md-6"><label class="form-label">Возраст (мес.) *</label><input type="number" name="age_months" min="0" class="form-control" required></div>
+          </div>
+          <div class="row g-2 mb-2">
+            <div class="col-md-6">
+              <label class="form-label">Вид *</label>
+              <select name="species_id" class="form-select">
+                {% for s in species_list %}<option value="{{ s.id }}">{{ s.name }}</option>{% endfor %}
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Порода *</label>
+              <select name="breed_id" class="form-select">
+                {% for b in breeds_list %}<option value="{{ b.id }}">{{ b.name }} ({{ b.species.name }})</option>{% endfor %}
+              </select>
+            </div>
+          </div>
+          <div class="row g-2 mb-2">
+            <div class="col-md-6">
+              <label class="form-label">Пол *</label>
+              <select name="gender" class="form-select"><option>Самец</option><option>Самка</option></select>
+            </div>
+            <div class="col-md-6"><label class="form-label">Окрас *</label><input type="text" name="color" class="form-control" required></div>
+          </div>
+          <div class="row g-2 mb-2">
+            <div class="col-md-4">
+              <label class="form-label">Статус *</label>
+              <select name="status_id" class="form-select">
+                {% for st in statuses %}<option value="{{ st.id }}">{{ st.name }}</option>{% endfor %}
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Вольер</label>
+              <select name="cage_id" class="form-select">
+                <option value="">Без вольера</option>
+                {% for c in cages %}<option value="{{ c.id }}">{{ c.code }} ({{ c.current_occupancy }}/{{ c.capacity }})</option>{% endfor %}
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Куратор</label>
+              <select name="curator_id" class="form-select">
+                <option value="">Не назначен</option>
+                {% for u in curators %}<option value="{{ u.id }}">{{ u.full_name }}</option>{% endfor %}
+              </select>
+            </div>
+          </div>
+          <div class="mb-3"><label class="form-label">Описание и особенности</label><textarea name="description" class="form-control" rows="3"></textarea></div>
+          <button type="submit" class="btn btn-success w-100">Сохранить карточку</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
