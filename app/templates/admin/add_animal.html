@@ -13,14 +13,16 @@
           <div class="row g-2 mb-2">
             <div class="col-md-6">
               <label class="form-label">Вид *</label>
-              <select name="species_id" class="form-select">
+              <select name="species_id" id="speciesSelect" class="form-select">
                 {% for s in species_list %}<option value="{{ s.id }}">{{ s.name }}</option>{% endfor %}
               </select>
             </div>
             <div class="col-md-6">
               <label class="form-label">Порода *</label>
-              <select name="breed_id" class="form-select">
-                {% for b in breeds_list %}<option value="{{ b.id }}">{{ b.name }} ({{ b.species.name }})</option>{% endfor %}
+              <select name="breed_id" id="breedSelect" class="form-select">
+                {% for b in breeds_list %}
+                  <option value="{{ b.id }}" data-species-id="{{ b.species_id }}">{{ b.name }}</option>
+                {% endfor %}
               </select>
             </div>
           </div>
@@ -60,4 +62,24 @@
     </div>
   </div>
 </div>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const speciesSelect = document.getElementById('speciesSelect');
+  const breedSelect = document.getElementById('breedSelect');
+  const allBreeds = Array.from(breedSelect.options);
+
+  function filterBreeds() {
+    const selectedSpecies = speciesSelect.value;
+    breedSelect.innerHTML = '';
+    allBreeds.forEach(opt => {
+      if (opt.dataset.speciesId === selectedSpecies) {
+        breedSelect.appendChild(opt);
+      }
+    });
+  }
+
+  speciesSelect.addEventListener('change', filterBreeds);
+  filterBreeds();
+});
+</script>
 {% endblock %}

@@ -11,6 +11,10 @@ def check_staff_access():
     if not current_user.is_authenticated or current_user.role not in ('admin', 'staff', 'volunteer'):
         flash('Доступ разрешён только сотрудникам и волонтёрам приюта.', 'danger')
         return redirect(url_for('main.index'))
+    # Панель управления (/admin/ и /admin/dashboard) доступна только администратору
+    if request.endpoint == 'admin.dashboard' and current_user.role != 'admin':
+        flash('Доступ к панели управления разрешён только администратору.', 'danger')
+        return redirect(url_for('admin.animals_list'))
 
 @bp.route('/')
 @bp.route('/dashboard')
@@ -168,6 +172,9 @@ def add_animal():
 @bp.route('/animal/<int:id>/medical', methods=['POST'])
 @login_required
 def add_medical(id):
+    if current_user.role not in ('admin', 'staff'):
+        flash('Заполнять медицинские документы могут только администратор или ветеринарный врач.', 'danger')
+        return redirect(url_for('main.animal_detail', id=id))
     animal = db.session.get(Animal, id)
     if animal is None:
         abort(404)

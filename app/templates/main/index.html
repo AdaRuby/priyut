@@ -5,7 +5,7 @@
 </div>
 <form method="get" class="row g-2 bg-white p-3 rounded shadow-sm mb-4">
   <div class="col-md-3">
-    <select name="species_id" class="form-select">
+    <select name="species_id" id="filterSpeciesSelect" class="form-select">
       <option value="">Все виды</option>
       {% for sp in species_list %}
         <option value="{{ sp.id }}" {% if selected_species == sp.id %}selected{% endif %}>{{ sp.name }}</option>
@@ -13,10 +13,10 @@
     </select>
   </div>
   <div class="col-md-3">
-    <select name="breed_id" class="form-select">
+    <select name="breed_id" id="filterBreedSelect" class="form-select">
       <option value="">Все породы</option>
       {% for br in breeds_list %}
-        <option value="{{ br.id }}" {% if selected_breed == br.id %}selected{% endif %}>{{ br.name }}</option>
+        <option value="{{ br.id }}" data-species-id="{{ br.species_id }}" {% if selected_breed == br.id %}selected{% endif %}>{{ br.name }}</option>
       {% endfor %}
     </select>
   </div>
@@ -57,4 +57,34 @@
   <div class="col-12"><div class="alert alert-info">Животные по выбранным фильтрам не найдены.</div></div>
   {% endfor %}
 </div>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const speciesSelect = document.getElementById('filterSpeciesSelect');
+  const breedSelect = document.getElementById('filterBreedSelect');
+  const defaultOption = breedSelect.options[0];
+  const breedOptions = Array.from(breedSelect.options).slice(1);
+
+  function filterCatalogBreeds(resetSelection) {
+    const selectedSpecies = speciesSelect.value;
+    const currentBreed = breedSelect.value;
+    breedSelect.innerHTML = '';
+    breedSelect.appendChild(defaultOption);
+
+    breedOptions.forEach(opt => {
+      if (!selectedSpecies || opt.dataset.speciesId === selectedSpecies) {
+        breedSelect.appendChild(opt);
+      }
+    });
+
+    if (resetSelection) {
+      breedSelect.value = '';
+    } else {
+      breedSelect.value = currentBreed;
+    }
+  }
+
+  speciesSelect.addEventListener('change', () => filterCatalogBreeds(true));
+  filterCatalogBreeds(false);
+});
+</script>
 {% endblock %}

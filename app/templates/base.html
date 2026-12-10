@@ -15,8 +15,10 @@
         <li class="nav-item"><a class="nav-link" href="{{ url_for('main.index') }}">Каталог питомцев</a></li>
         {% if current_user.is_authenticated %}
           <li class="nav-item"><a class="nav-link" href="{{ url_for('main.profile') }}">Мои заявки</a></li>
-          {% if current_user.role in ('admin', 'staff', 'volunteer') %}
+          {% if current_user.role == 'admin' %}
             <li class="nav-item"><a class="nav-link text-warning" href="{{ url_for('admin.dashboard') }}">Панель управления</a></li>
+          {% endif %}
+          {% if current_user.role in ('admin', 'staff', 'volunteer') %}
             <li class="nav-item"><a class="nav-link" href="{{ url_for('admin.animals_list') }}">Учёт животных</a></li>
             <li class="nav-item"><a class="nav-link" href="{{ url_for('admin.requests_list') }}">Заявки</a></li>
           {% endif %}
