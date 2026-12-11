@@ -1,4 +1,4 @@
--- Структура реляционной БД АИС «Приют для животных» (PostgreSQL, 3НФ)
+-- Структура БД
 
 CREATE TABLE species (
     id SERIAL PRIMARY KEY,

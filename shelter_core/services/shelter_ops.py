@@ -19,7 +19,7 @@ from shelter_core.extensions import database
 
 
 def compute_shelter_analytics(period_start: date, period_end: date) -> Dict[str, Any]:
-    """Сбор сводной аналитики приюта за указанный интервал дат."""
+    #Сбор аналитики за указанный период
     arrived_total = (
         database.session.scalar(
             database.select(func.count(Animal.id)).where(
@@ -104,7 +104,7 @@ def compute_shelter_analytics(period_start: date, period_end: date) -> Dict[str,
 
 
 def register_new_pet(form_payload: Dict[str, Any]) -> Tuple[bool, str]:
-    """Регистрация карточки поступившего животного с проверкой вместимости вольера."""
+    #Регистрация животного с проверкой вольера
     cage_id: Optional[int] = form_payload.get('cage_id')
     if cage_id:
         enclosure = database.session.get(Cage, cage_id)
@@ -128,7 +128,7 @@ def record_medical_event(
     vaccine_name: str,
     mark_ready: bool,
 ) -> None:
-    """Сохранение ветеринарного осмотра/вакцинации и обновление статуса питомца."""
+    #Сохранение ветеринарного осмотра
     entry = MedicalRecord(
         animal_id=animal.id,
         vet_id=vet_id,
@@ -162,7 +162,7 @@ def resolve_adoption_application(
     verdict: str,
     note: str,
 ) -> None:
-    """Вынесение решения по заявке на пристройство и освобождение вольера при одобрении."""
+    #Вынесение решения по заявке
     application.status = verdict
     application.reviewed_by_id = reviewer_id
     application.decision_comment = note

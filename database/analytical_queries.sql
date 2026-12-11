@@ -1,6 +1,6 @@
--- Параметризованные и аналитические SQL-запросы для отчётности приюта
+-- SQL-запросы для отчётности приюта
 
--- 1. Движение подопечных (поступившие и пристроенные) за заданный период
+-- Движение животных за период
 SELECT
     COUNT(*) FILTER (WHERE arrival_date BETWEEN :start_date AND :end_date) AS arrived_count,
     (
@@ -11,7 +11,7 @@ SELECT
     ) AS adopted_count
 FROM animals;
 
--- 2. Рейтинг востребованных пород по количеству заявок за интервал дат
+-- Рейтинг пород по заявкам
 SELECT
     sp.name AS species_name,
     br.name AS breed_name,
@@ -25,7 +25,7 @@ WHERE req.request_date::date BETWEEN :start_date AND :end_date
 GROUP BY sp.name, br.name
 ORDER BY requests_count DESC, approved_count DESC;
 
--- 3. Заполненность вольеров приюта
+-- Заполненность вольеров
 SELECT
     code AS cage_code,
     location,
@@ -35,7 +35,7 @@ SELECT
 FROM cages
 ORDER BY occupancy_percent DESC, code ASC;
 
--- 4. Нагрузка на сотрудников и волонтёров
+-- Нагрузка на сотрудников и волонтёров
 SELECT
     usr.full_name,
     usr.role,
@@ -48,7 +48,7 @@ WHERE usr.role IN ('staff', 'volunteer')
 GROUP BY usr.id, usr.full_name, usr.role
 ORDER BY curated_animals DESC, scheduled_shifts DESC;
 
--- 5. Доступные для пристройства животные с данными о последней вакцинации
+-- Готовые к пристройству животные
 WITH recent_vaccinations AS (
     SELECT DISTINCT ON (animal_id)
         animal_id,

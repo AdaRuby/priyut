@@ -1,4 +1,4 @@
--- Триггеры и хранимые процедуры обеспечения целостности данных (PL/pgSQL)
+-- Триггеры и процедуры обеспечения целостности данных
 
 CREATE OR REPLACE FUNCTION fn_update_cage_occupancy()
 RETURNS TRIGGER AS $$
