@@ -1,0 +1,94 @@
+{% extends "layout.html" %}
+{% block page_body %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2 class="h3 mb-0">Каталог животных приюта</h2>
+</div>
+
+<form method="get" class="card border-0 shadow-sm p-3 mb-4">
+  <div class="row g-2">
+    <div class="col-md-3">
+      <select name="species_id" id="catalogSpeciesSelect" class="form-select">
+        <option value="">Все виды</option>
+        {% for sp in species_list %}
+          <option value="{{ sp.id }}" {% if selected_species == sp.id %}selected{% endif %}>{{ sp.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3">
+      <select name="breed_id" id="catalogBreedSelect" class="form-select">
+        <option value="">Все породы</option>
+        {% for br in breeds_list %}
+          <option value="{{ br.id }}" data-species="{{ br.species_id }}" {% if selected_breed == br.id %}selected{% endif %}>{{ br.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3">
+      <select name="available" class="form-select">
+        <option value="1" {% if only_available == '1' %}selected{% endif %}>Только готовые к пристройству</option>
+        <option value="0" {% if only_available == '0' %}selected{% endif %}>Все питомцы приюта</option>
+      </select>
+    </div>
+    <div class="col-md-3">
+      <button type="submit" class="btn btn-primary w-100">Применить фильтр</button>
+    </div>
+  </div>
+</form>
+
+<div class="row g-3">
+  {% for pet in animals %}
+    <div class="col-md-4">
+      <article class="card h-100 border-0 shadow-sm">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-start mb-1">
+            <h5 class="card-title mb-0">{{ pet.name }}</h5>
+            <span class="badge bg-{{ 'success' if pet.status.name == 'Готов к пристройству' else 'secondary' }}">
+              {{ pet.status.name }}
+            </span>
+          </div>
+          <div class="text-muted small mb-2">{{ pet.species.name }} • {{ pet.breed.name }}</div>
+          <div class="small mb-1"><strong>Возраст:</strong> {{ pet.age_months }} мес.</div>
+          <div class="small mb-1"><strong>Пол:</strong> {{ pet.gender }} | <strong>Окрас:</strong> {{ pet.color }}</div>
+          <div class="small mb-3"><strong>Вольер:</strong> {{ pet.cage.code if pet.cage else 'Не назначен' }}</div>
+          <p class="card-text small text-secondary">{{ pet.description or 'Описание отсутствует.' }}</p>
+        </div>
+        <div class="card-footer bg-transparent border-0 pt-0">
+          <a href="{{ url_for('catalog.pet_card', pet_id=pet.id) }}" class="btn btn-outline-primary btn-sm w-100">
+            Карточка питомца / Подать заявку
+          </a>
+        </div>
+      </article>
+    </div>
+  {% else %}
+    <div class="col-12">
+      <div class="alert alert-info mb-0">Питомцы по заданным условиям поиска не найдены.</div>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}
+
+{% block page_scripts %}
+<script>
+(() => {
+  const speciesBox = document.getElementById('catalogSpeciesSelect');
+  const breedBox = document.getElementById('catalogBreedSelect');
+  const allOption = breedBox.options[0];
+  const cachedBreeds = Array.from(breedBox.options).slice(1);
+
+  const syncBreedDropdown = (clearChoice) => {
+    const activeSpecies = speciesBox.value;
+    const prevValue = breedBox.value;
+    breedBox.replaceChildren(allOption);
+
+    for (const item of cachedBreeds) {
+      if (!activeSpecies || item.dataset.species === activeSpecies) {
+        breedBox.appendChild(item);
+      }
+    }
+    breedBox.value = clearChoice ? '' : prevValue;
+  };
+
+  speciesBox.addEventListener('change', () => syncBreedDropdown(true));
+  syncBreedDropdown(false);
+})();
+</script>
+{% endblock %}

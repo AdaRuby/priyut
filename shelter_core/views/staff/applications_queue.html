@@ -1,0 +1,48 @@
+{% extends "layout.html" %}
+{% block page_body %}
+<h2 class="h3 mb-3">Управление заявками на пристройство</h2>
+<div class="card border-0 shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>№</th>
+          <th>Питомец</th>
+          <th>Заявитель</th>
+          <th>Контакты</th>
+          <th>Условия и опыт</th>
+          <th>Статус</th>
+          <th>Решение</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in requests %}
+          <tr>
+            <td>{{ item.id }}</td>
+            <td><a href="{{ url_for('catalog.pet_card', pet_id=item.animal.id) }}">{{ item.animal.name }}</a></td>
+            <td>{{ item.adopter.full_name }}</td>
+            <td class="small">{{ item.adopter.phone }}<br>{{ item.adopter.email }}</td>
+            <td class="small">{{ item.housing_conditions }}<br><span class="text-muted">{{ item.experience_notes }}</span></td>
+            <td>
+              <span class="badge bg-{{ 'success' if item.status == 'Одобрена' else ('danger' if item.status == 'Отклонена' else 'warning text-dark') }}">
+                {{ item.status }}
+              </span>
+            </td>
+            <td>
+              {% if item.status == 'На рассмотрении' and current_user.has_medical_rights %}
+                <form method="post" action="{{ url_for('management.review_application', req_id=item.id) }}" class="d-flex gap-1">
+                  <input type="text" name="decision_comment" class="form-control form-control-sm" placeholder="Комментарий">
+                  <button name="decision" value="Одобрена" class="btn btn-success btn-sm">Одобрить</button>
+                  <button name="decision" value="Отклонена" class="btn btn-danger btn-sm">Отклонить</button>
+                </form>
+              {% else %}
+                <span class="small text-muted">{{ item.decision_comment or ('Ожидает решения' if item.status == 'На рассмотрении' else 'Обработано') }}</span>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

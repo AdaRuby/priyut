@@ -1,0 +1,111 @@
+{% extends "layout.html" %}
+{% block page_body %}
+<section class="row justify-content-center">
+  <div class="col-lg-7">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body p-4">
+        <h4 class="card-title mb-3">Регистрация нового животного</h4>
+        <form method="post">
+          <div class="row g-2 mb-2">
+            <div class="col-sm-6">
+              <label class="form-label">Кличка *</label>
+              <input type="text" name="name" class="form-control" required>
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label">Возраст (мес.) *</label>
+              <input type="number" name="age_months" min="0" class="form-control" required>
+            </div>
+          </div>
+          <div class="row g-2 mb-2">
+            <div class="col-sm-6">
+              <label class="form-label">Вид *</label>
+              <select name="species_id" id="petSpeciesInput" class="form-select">
+                {% for sp in species_list %}
+                  <option value="{{ sp.id }}">{{ sp.name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label">Порода *</label>
+              <select name="breed_id" id="petBreedInput" class="form-select">
+                {% for br in breeds_list %}
+                  <option value="{{ br.id }}" data-species="{{ br.species_id }}">{{ br.name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+          <div class="row g-2 mb-2">
+            <div class="col-sm-6">
+              <label class="form-label">Пол *</label>
+              <select name="gender" class="form-select">
+                <option>Самец</option>
+                <option>Самка</option>
+              </select>
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label">Окрас *</label>
+              <input type="text" name="color" class="form-control" required>
+            </div>
+          </div>
+          <div class="row g-2 mb-2">
+            <div class="col-sm-4">
+              <label class="form-label">Статус *</label>
+              <select name="status_id" class="form-select">
+                {% for st in statuses %}
+                  <option value="{{ st.id }}">{{ st.name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-sm-4">
+              <label class="form-label">Вольер</label>
+              <select name="cage_id" class="form-select">
+                <option value="">Без вольера</option>
+                {% for cg in cages %}
+                  <option value="{{ cg.id }}">{{ cg.code }} ({{ cg.current_occupancy }}/{{ cg.capacity }})</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-sm-4">
+              <label class="form-label">Куратор</label>
+              <select name="curator_id" class="form-select">
+                <option value="">Не назначен</option>
+                {% for usr in curators %}
+                  <option value="{{ usr.id }}">{{ usr.full_name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Описание и особенности</label>
+            <textarea name="description" class="form-control" rows="3"></textarea>
+          </div>
+          <button type="submit" class="btn btn-success w-100">Сохранить карточку</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block page_scripts %}
+<script>
+(() => {
+  const speciesField = document.getElementById('petSpeciesInput');
+  const breedField = document.getElementById('petBreedInput');
+  const breedList = Array.from(breedField.options);
+
+  const rebuildBreedOptions = () => {
+    const chosenSpecies = speciesField.value;
+    breedField.replaceChildren();
+    for (const optionEl of breedList) {
+      if (optionEl.dataset.species === chosenSpecies) {
+        breedField.appendChild(optionEl);
+      }
+    }
+  };
+
+  speciesField.addEventListener('change', rebuildBreedOptions);
+  rebuildBreedOptions();
+})();
+</script>
+{% endblock %}

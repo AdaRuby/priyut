@@ -1,0 +1,38 @@
+{% extends "layout.html" %}
+{% block page_body %}
+<h2 class="h3 mb-3">Личный кабинет: мои заявки на пристройство</h2>
+<div class="card border-0 shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>№</th>
+          <th>Питомец</th>
+          <th>Дата подачи</th>
+          <th>Жилищные условия</th>
+          <th>Статус</th>
+          <th>Комментарий приюта</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for app in requests %}
+          <tr>
+            <td>{{ app.id }}</td>
+            <td><a href="{{ url_for('catalog.pet_card', pet_id=app.animal.id) }}">{{ app.animal.name }}</a></td>
+            <td>{{ app.request_date.strftime('%d.%m.%Y %H:%M') }}</td>
+            <td>{{ app.housing_conditions }}</td>
+            <td>
+              <span class="badge bg-{{ 'success' if app.status == 'Одобрена' else ('danger' if app.status == 'Отклонена' else 'warning text-dark') }}">
+                {{ app.status }}
+              </span>
+            </td>
+            <td>{{ app.decision_comment or '—' }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="6" class="text-center text-muted py-3">У вас пока нет поданных заявок.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

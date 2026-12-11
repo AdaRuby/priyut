@@ -1,0 +1,113 @@
+{% extends "layout.html" %}
+{% block page_body %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h2 class="h3 mb-0">Панель управления и аналитики приюта</h2>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('management.create_pet') }}" class="btn btn-success btn-sm">+ Принять животное</a>
+    <a href="{{ url_for('management.applications_queue') }}" class="btn btn-warning btn-sm">
+      Заявки ({{ pending_requests_count }})
+    </a>
+  </div>
+</div>
+
+<form method="get" class="card border-0 shadow-sm p-3 mb-4">
+  <div class="row g-2 align-items-end">
+    <div class="col-md-4">
+      <label class="form-label small text-muted mb-1">Начало периода:</label>
+      <input type="date" name="date_from" value="{{ date_from }}" class="form-control">
+    </div>
+    <div class="col-md-4">
+      <label class="form-label small text-muted mb-1">Окончание периода:</label>
+      <input type="date" name="date_to" value="{{ date_to }}" class="form-control">
+    </div>
+    <div class="col-md-4">
+      <button type="submit" class="btn btn-primary w-100">Сформировать отчёты</button>
+    </div>
+  </div>
+</form>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="card text-bg-primary border-0 shadow-sm">
+      <div class="card-body">
+        <div class="small opacity-75">Поступило за период</div>
+        <div class="display-6 fw-semibold">{{ arrived_period }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card text-bg-success border-0 shadow-sm">
+      <div class="card-body">
+        <div class="small opacity-75">Пристроено за период</div>
+        <div class="display-6 fw-semibold">{{ adopted_period }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card text-bg-warning border-0 shadow-sm">
+      <div class="card-body">
+        <div class="small opacity-75">Заявок на рассмотрении</div>
+        <div class="display-6 fw-semibold">{{ pending_requests_count }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-md-6">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white fw-semibold">Востребованные породы за период</div>
+      <div class="card-body p-0">
+        <table class="table table-sm mb-0">
+          <thead class="table-light">
+            <tr><th>Вид</th><th>Порода</th><th>Заявок</th></tr>
+          </thead>
+          <tbody>
+            {% for row in popular_breeds %}
+              <tr><td>{{ row.species_name }}</td><td>{{ row.breed_name }}</td><td><strong>{{ row.req_count }}</strong></td></tr>
+            {% else %}
+              <tr><td colspan="3" class="text-center text-muted py-2">Нет данных за выбранный период</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-6">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white fw-semibold">Загруженность вольеров приюта</div>
+      <div class="card-body p-0">
+        <table class="table table-sm mb-0">
+          <thead class="table-light">
+            <tr><th>Вольер</th><th>Сектор</th><th>Места</th><th>Загрузка</th></tr>
+          </thead>
+          <tbody>
+            {% for item in cage_stats %}
+              <tr><td>{{ item.code }}</td><td>{{ item.location }}</td><td>{{ item.occupancy }}/{{ item.capacity }}</td><td>{{ item.percent }}%</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white fw-semibold">Нагрузка на сотрудников и волонтёров</div>
+      <div class="card-body p-0">
+        <table class="table table-sm mb-0">
+          <thead class="table-light">
+            <tr><th>ФИО</th><th>Роль</th><th>Курируемых животных</th><th>Назначено смен</th></tr>
+          </thead>
+          <tbody>
+            {% for person in staff_load %}
+              <tr><td>{{ person.full_name }}</td><td>{{ person.role }}</td><td>{{ person.animals_count }}</td><td>{{ person.shifts_count }}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

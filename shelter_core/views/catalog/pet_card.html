@@ -1,0 +1,136 @@
+{% extends "layout.html" %}
+{% block page_body %}
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h3 class="mb-0">{{ animal.name }}</h3>
+          <span class="badge bg-success fs-6">{{ animal.status.name }}</span>
+        </div>
+        <p class="text-muted mb-3">{{ animal.species.name }} — {{ animal.breed.name }}</p>
+        <hr>
+        <div class="row small g-2 mb-3">
+          <div class="col-sm-6"><strong>Возраст:</strong> {{ animal.age_months }} мес.</div>
+          <div class="col-sm-6"><strong>Пол / Окрас:</strong> {{ animal.gender }}, {{ animal.color }}</div>
+          <div class="col-sm-6"><strong>Дата поступления:</strong> {{ animal.arrival_date }}</div>
+          <div class="col-sm-6"><strong>Вольер:</strong> {{ animal.cage.code if animal.cage else '—' }}</div>
+          <div class="col-12"><strong>Куратор:</strong> {{ animal.curator.full_name if animal.curator else 'Не назначен' }}</div>
+        </div>
+        <p class="mb-0">{{ animal.description or 'Дополнительное описание не указано.' }}</p>
+      </div>
+    </div>
+
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-header bg-white fw-semibold">Журнал вакцинаций</div>
+      <div class="card-body p-0">
+        <table class="table table-sm mb-0">
+          <thead class="table-light">
+            <tr><th>Препарат</th><th>Дата прививки</th><th>Следующая ревакцинация</th></tr>
+          </thead>
+          <tbody>
+            {% for vac in vaccinations %}
+              <tr>
+                <td>{{ vac.vaccine_name }}</td>
+                <td>{{ vac.vaccination_date }}</td>
+                <td>{{ vac.next_due_date or '—' }}</td>
+              </tr>
+            {% else %}
+              <tr><td colspan="3" class="text-center text-muted py-2">Сведения о вакцинации отсутствуют</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white fw-semibold">История медицинских осмотров</div>
+      <div class="card-body p-0">
+        <table class="table table-sm mb-0">
+          <thead class="table-light">
+            <tr><th>Дата</th><th>Процедура</th><th>Диагноз</th><th>Назначения</th></tr>
+          </thead>
+          <tbody>
+            {% for rec in med_records %}
+              <tr>
+                <td>{{ rec.visit_date }}</td>
+                <td>{{ rec.procedure_type }}</td>
+                <td>{{ rec.diagnosis or '—' }}</td>
+                <td>{{ rec.treatment }}</td>
+              </tr>
+            {% else %}
+              <tr><td colspan="4" class="text-center text-muted py-2">Медицинских записей пока нет</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    {% if animal.status.name == 'Готов к пристройству' %}
+      <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-success text-white fw-semibold">Подать заявку на пристройство</div>
+        <div class="card-body">
+          {% if current_user.is_authenticated %}
+            <form method="post" action="{{ url_for('catalog.submit_adoption', pet_id=animal.id) }}">
+              <div class="mb-3">
+                <label class="form-label">Жилищные условия *</label>
+                <input type="text" name="housing_conditions" class="form-control" required
+                       placeholder="Квартира / частный дом, наличие сеток/ограждения">
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Опыт содержания животных</label>
+                <textarea name="experience_notes" class="form-control" rows="3"></textarea>
+              </div>
+              <button type="submit" class="btn btn-success w-100">Отправить заявку</button>
+            </form>
+          {% else %}
+            <p class="mb-0">
+              Для оформления заявки необходимо <a href="{{ url_for('accounts.signin') }}">войти в систему</a>
+              или <a href="{{ url_for('accounts.signup') }}">зарегистрироваться</a>.
+            </p>
+          {% endif %}
+        </div>
+      </div>
+    {% endif %}
+
+    {% if current_user.is_authenticated and current_user.has_medical_rights %}
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-dark text-white fw-semibold">Добавить медицинскую процедуру</div>
+        <div class="card-body">
+          <form method="post" action="{{ url_for('management.store_medical_record', pet_id=animal.id) }}">
+            <div class="mb-2">
+              <label class="form-label">Тип процедуры</label>
+              <select name="procedure_type" class="form-select">
+                <option>Осмотр</option>
+                <option>Вакцинация</option>
+                <option>Стерилизация</option>
+                <option>Обработка от паразитов</option>
+                <option>Лечение</option>
+              </select>
+            </div>
+            <div class="mb-2">
+              <label class="form-label">Наименование вакцины (при вакцинации)</label>
+              <input type="text" name="vaccine_name" class="form-control" placeholder="Например, Мультикан-8">
+            </div>
+            <div class="mb-2">
+              <label class="form-label">Диагноз / состояние</label>
+              <input type="text" name="diagnosis" class="form-control">
+            </div>
+            <div class="mb-2">
+              <label class="form-label">Проведённые манипуляции *</label>
+              <textarea name="treatment" class="form-control" rows="2" required></textarea>
+            </div>
+            <div class="form-check mb-3">
+              <input class="form-check-input" type="checkbox" name="mark_ready" value="1" id="statusReadySwitch">
+              <label class="form-check-label" for="statusReadySwitch">Перевести в статус «Готов к пристройству»</label>
+            </div>
+            <button type="submit" class="btn btn-primary w-100">Сохранить в медкарту</button>
+          </form>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

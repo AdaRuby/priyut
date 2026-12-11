@@ -1,0 +1,41 @@
+{% extends "layout.html" %}
+{% block page_body %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2 class="h3 mb-0">Реестр животных приюта</h2>
+  <a href="{{ url_for('management.create_pet') }}" class="btn btn-success">+ Добавить животное</a>
+</div>
+<div class="card border-0 shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>ID</th>
+          <th>Кличка</th>
+          <th>Вид / Порода</th>
+          <th>Возраст</th>
+          <th>Вольер</th>
+          <th>Статус</th>
+          <th>Действия</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for pet in animals %}
+          <tr>
+            <td>{{ pet.id }}</td>
+            <td>{{ pet.name }}</td>
+            <td>{{ pet.species.name }} / {{ pet.breed.name }}</td>
+            <td>{{ pet.age_months }} мес.</td>
+            <td>{{ pet.cage.code if pet.cage else '—' }}</td>
+            <td>{{ pet.status.name }}</td>
+            <td>
+              <a href="{{ url_for('catalog.pet_card', pet_id=pet.id) }}" class="btn btn-sm btn-outline-primary">
+                Медкарта
+              </a>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
