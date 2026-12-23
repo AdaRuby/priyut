@@ -68,9 +68,9 @@
   </div>
 
   <div class="col-lg-5">
-    {% if animal.status.name == 'Готов к пристройству' %}
+    {% if animal.status.name == 'Готов к пристройству' and (not current_user.is_authenticated or current_user.role == 'adopter') %}
       <div class="card border-0 shadow-sm mb-4">
-        <div class="card-header bg-success text-white fw-semibold">Подать заявку на пристройство</div>
+        <div class="card-header bg-success text-white fw-semibold">Оформить заявку на пристройство</div>
         <div class="card-body">
           {% if current_user.is_authenticated %}
             <form method="post" action="{{ url_for('catalog.submit_adoption', pet_id=animal.id) }}">
@@ -95,6 +95,39 @@
       </div>
     {% endif %}
 
+    {% if current_user.is_authenticated and current_user.has_shelter_access %}
+      <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-dark text-white fw-semibold">Изменить данные питомца</div>
+        <form class="card-body" method="post" action="{{ url_for('management.update_pet', pet_id=animal.id) }}">
+          <label for="status_id" class="form-label">Статус</label>
+          <select class="form-select mb-3" id="status_id" name="status_id" required>
+            {% for status in statuses %}
+              <option value="{{ status.id }}" {% if status.id == animal.status_id %}selected{% endif %}>{{ status.name }}</option>
+            {% endfor %}
+          </select>
+          <label for="cage_id" class="form-label">Вольер</label>
+          <select class="form-select mb-3" id="cage_id" name="cage_id">
+            <option value="">Не назначен</option>
+            {% for cage in cages %}
+              <option value="{{ cage.id }}" {% if cage.id == animal.cage_id %}selected{% elif cage.current_occupancy >= cage.capacity %}disabled{% endif %}>
+                {{ cage.code }} (занято {{ cage.current_occupancy }} из {{ cage.capacity }})
+              </option>
+            {% endfor %}
+          </select>
+          {% if current_user.has_admin_rights %}
+            <label for="curator_id" class="form-label">Куратор</label>
+            <select class="form-select mb-3" id="curator_id" name="curator_id">
+              <option value="">Не назначен</option>
+              {% for user in curators %}
+                <option value="{{ user.id }}" {% if user.id == animal.curator_id %}selected{% endif %}>{{ user.full_name }}</option>
+              {% endfor %}
+            </select>
+          {% endif %}
+          <button class="btn btn-primary w-100">Сохранить изменения</button>
+        </form>
+      </div>
+    {% endif %}
+
     {% if current_user.is_authenticated and current_user.has_medical_rights %}
       <div class="card border-0 shadow-sm">
         <div class="card-header bg-dark text-white fw-semibold">Добавить медицинскую процедуру</div>
@@ -102,7 +135,7 @@
           <form method="post" action="{{ url_for('management.store_medical_record', pet_id=animal.id) }}">
             <div class="mb-2">
               <label class="form-label">Тип процедуры</label>
-              <select name="procedure_type" class="form-select">
+              <select name="procedure_type" id="procedureType" class="form-select">
                 <option>Осмотр</option>
                 <option>Вакцинация</option>
                 <option>Стерилизация</option>
@@ -112,7 +145,7 @@
             </div>
             <div class="mb-2">
               <label class="form-label">Наименование вакцины (при вакцинации)</label>
-              <input type="text" name="vaccine_name" class="form-control" placeholder="Например, Мультикан-8">
+              <input type="text" name="vaccine_name" id="vaccineName" class="form-control" placeholder="Например, Мультикан-8" disabled>
             </div>
             <div class="mb-2">
               <label class="form-label">Диагноз / состояние</label>
@@ -133,4 +166,25 @@
     {% endif %}
   </div>
 </div>
+{% endblock %}
+{% block page_scripts %}
+<script>
+  const procedureType = document.getElementById('procedureType');
+  const vaccineName = document.getElementById('vaccineName');
+
+  if (procedureType && vaccineName) {
+    function toggleVaccineField() {
+      const isVaccination = procedureType.value === 'Вакцинация';
+
+      vaccineName.disabled = !isVaccination;
+
+      if (!isVaccination) {
+        vaccineName.value = '';
+      }
+    }
+
+    procedureType.addEventListener('change', toggleVaccineField);
+    toggleVaccineField();
+  }
+</script>
 {% endblock %}

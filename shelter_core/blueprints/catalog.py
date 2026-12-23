@@ -7,6 +7,8 @@ from shelter_core.entities import (
     Animal,
     AnimalStatus,
     Breed,
+    Cage,
+    User,
     MedicalRecord,
     Species,
     Vaccination,
@@ -20,7 +22,7 @@ catalog_bp = Blueprint('catalog', __name__)
 @catalog_bp.route('/index')
 def home():
     chosen_species = request.args.get('species_id', type=int)
-    chosen_breed = request.args.get('breed_id', type=int)
+    chosen_breed = request.args.get('breed_id', type=int) if chosen_species else None
     ready_filter = request.args.get('available', default='1')
 
     query = database.select(Animal).join(AnimalStatus)
@@ -64,9 +66,15 @@ def pet_card(pet_id: int):
         .order_by(Vaccination.vaccination_date.desc())
     ).all()
 
+    staff = current_user.is_authenticated and current_user.has_shelter_access
     return render_template(
         'catalog/pet_card.html',
         animal=pet,
+        statuses=database.session.scalars(database.select(AnimalStatus)).all() if staff else [],
+        cages=database.session.scalars(database.select(Cage).order_by(Cage.code)).all() if staff else [],
+        curators=database.session.scalars(
+            database.select(User).where(User.role.in_(['staff', 'volunteer'])).order_by(User.full_name)
+        ).all() if staff and current_user.has_admin_rights else [],
         med_records=medical_history,
         vaccinations=vaccine_history,
     )
@@ -75,6 +83,9 @@ def pet_card(pet_id: int):
 @catalog_bp.route('/adopt/<int:pet_id>', methods=['POST'])
 @login_required
 def submit_adoption(pet_id: int):
+    if current_user.role != 'adopter':
+        abort(403)
+
     pet = database.session.get(Animal, pet_id)
     if pet is None:
         abort(404)
@@ -121,6 +132,9 @@ def submit_adoption(pet_id: int):
 @catalog_bp.route('/profile')
 @login_required
 def my_applications():
+    if current_user.role != 'adopter':
+        abort(403)
+
     user_requests = database.session.scalars(
         database.select(AdoptionRequest)
         .where(AdoptionRequest.adopter_id == current_user.id)

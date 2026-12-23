@@ -16,30 +16,32 @@
     <div class="collapse navbar-collapse" id="topMenu">
       <ul class="navbar-nav me-auto mb-2 mb-lg-0">
         <li class="nav-item">
-          <a class="nav-link" href="{{ url_for('catalog.home') }}">Каталог питомцев</a>
+          <a class="nav-link{% if request.endpoint == 'catalog.home' %} active bg-primary rounded{% endif %}" href="{{ url_for('catalog.home') }}">Каталог питомцев</a>
         </li>
         {% if current_user.is_authenticated %}
+          {% if current_user.role == 'adopter' %}
           <li class="nav-item">
-            <a class="nav-link" href="{{ url_for('catalog.my_applications') }}">Мои заявки</a>
+            <a class="nav-link{% if request.endpoint == 'catalog.my_applications' %} active bg-primary rounded{% endif %}" href="{{ url_for('catalog.my_applications') }}">Мои заявки</a>
           </li>
+          {% endif %}
           {% if current_user.has_admin_rights %}
             <li class="nav-item">
-              <a class="nav-link text-warning" href="{{ url_for('management.overview') }}">Панель управления</a>
+              <a class="nav-link{% if request.endpoint == 'management.overview' %} active bg-primary rounded{% endif %}" href="{{ url_for('management.overview') }}">Панель управления</a>
             </li>
           {% endif %}
           {% if current_user.has_shelter_access %}
             <li class="nav-item">
-              <a class="nav-link" href="{{ url_for('management.pets_registry') }}">Учёт животных</a>
+              <a class="nav-link{% if request.endpoint in ('management.pets_registry', 'management.create_pet') %} active bg-primary rounded{% endif %}" href="{{ url_for('management.pets_registry') }}">Учёт животных</a>
             </li>
             <li class="nav-item">
-              <a class="nav-link" href="{{ url_for('management.applications_queue') }}">Заявки</a>
+              <a class="nav-link{% if request.endpoint == 'management.applications_queue' %} active bg-primary rounded{% endif %}" href="{{ url_for('management.applications_queue') }}">Управление заявками</a>
             </li>
           {% endif %}
         {% endif %}
       </ul>
       <div class="d-flex align-items-center gap-2">
         {% if current_user.is_authenticated %}
-          <span class="text-light small me-2">{{ current_user.full_name }} ({{ current_user.role }})</span>
+          <span class="text-light small me-2">{% set fio = current_user.full_name.split() %}{{ fio[0] }} {% for part in fio[1:] %}{{ part[0] }}.{% endfor %} ({{ current_user.role }})</span>
           <a class="btn btn-outline-light btn-sm" href="{{ url_for('accounts.signout') }}">Выход</a>
         {% else %}
           <a class="btn btn-outline-light btn-sm" href="{{ url_for('accounts.signin') }}">Вход</a>

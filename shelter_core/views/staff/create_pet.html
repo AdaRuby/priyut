@@ -65,6 +65,7 @@
                 {% endfor %}
               </select>
             </div>
+            {% if current_user.has_admin_rights %}
             <div class="col-sm-4">
               <label class="form-label">Куратор</label>
               <select name="curator_id" class="form-select">
@@ -74,6 +75,7 @@
                 {% endfor %}
               </select>
             </div>
+            {% endif %}
           </div>
           <div class="mb-3">
             <label class="form-label">Описание и особенности</label>

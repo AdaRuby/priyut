@@ -1,5 +1,7 @@
 from datetime import date, timedelta
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
+from sqlalchemy import func
+from sqlalchemy.exc import DBAPIError
 from flask_login import current_user, login_required
 
 from shelter_core.entities import (
@@ -84,7 +86,7 @@ def create_pet():
             'color': request.form.get('color', '').strip(),
             'status_id': request.form.get('status_id', type=int),
             'cage_id': request.form.get('cage_id', type=int) or None,
-            'curator_id': request.form.get('curator_id', type=int) or None,
+            'curator_id': selected_curator(),
             'description': request.form.get('description', '').strip(),
         }
 
@@ -104,6 +106,66 @@ def create_pet():
             database.select(User).where(User.role.in_(['staff', 'volunteer']))
         ).all(),
     )
+
+
+def selected_curator():
+    if not request.form.get('curator_id'):
+        return None
+    if not current_user.has_admin_rights:
+        abort(403)
+    curator_id = request.form.get('curator_id', type=int)
+    curator = database.session.get(User, curator_id) if curator_id else None
+    if not curator or curator.role not in ('staff', 'volunteer'):
+        abort(400)
+    return curator.id
+
+
+@management_bp.route('/animal/<int:pet_id>/update', methods=['POST'])
+@login_required
+def update_pet(pet_id: int):
+    pet = database.session.get(Animal, pet_id, with_for_update=True)
+    if pet is None:
+        abort(404)
+    if 'curator_id' in request.form:
+        if not current_user.has_admin_rights:
+            abort(403)
+        pet.curator_id = selected_curator()
+
+    status_id = request.form.get('status_id', type=int)
+    if not status_id or not database.session.get(AnimalStatus, status_id):
+        abort(400)
+    cage_id = request.form.get('cage_id', type=int)
+    if request.form['cage_id'] and not cage_id:
+        abort(400)
+
+    card = url_for('catalog.pet_card', pet_id=pet_id)
+    try:
+        pet.status_id = status_id
+        if cage_id != pet.cage_id:
+            cages = database.session.scalars(
+                database.select(Cage).where(Cage.id.in_([pet.cage_id, cage_id]))
+                .order_by(Cage.id).with_for_update()
+            ).all()
+            target = next((c for c in cages if c.id == cage_id), None)
+            if cage_id and not target:
+                abort(400)
+            if target and target.current_occupancy >= target.capacity:
+                database.session.rollback()
+                flash('В выбранном вольере нет свободных мест.', 'warning')
+                return redirect(card)
+            pet.cage_id = cage_id
+            database.session.flush()
+            # Учитываем и базы с триггером заполненности, и базы из init_database.py.
+            for cage in cages:
+                cage.current_occupancy = database.session.scalar(
+                    database.select(func.count(Animal.id)).where(Animal.cage_id == cage.id)
+                )
+        database.session.commit()
+        flash('Данные питомца обновлены.', 'success')
+    except DBAPIError:
+        database.session.rollback()
+        flash('Не удалось сохранить изменения. Проверьте данные питомца.', 'danger')
+    return redirect(card)
 
 
 @management_bp.route('/animal/<int:pet_id>/medical', methods=['POST'])
