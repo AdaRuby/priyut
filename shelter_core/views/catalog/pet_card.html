@@ -143,8 +143,8 @@
                 <option>Лечение</option>
               </select>
             </div>
-            <div class="mb-2">
-              <label class="form-label">Наименование вакцины (при вакцинации)</label>
+            <div class="mb-2" id="vaccineField" hidden>
+              <label class="form-label">Наименование вакцины</label>
               <input type="text" name="vaccine_name" id="vaccineName" class="form-control" placeholder="Например, Мультикан-8" disabled>
             </div>
             <div class="mb-2">
@@ -171,11 +171,13 @@
 <script>
   const procedureType = document.getElementById('procedureType');
   const vaccineName = document.getElementById('vaccineName');
+  const vaccineField = document.getElementById('vaccineField');
 
-  if (procedureType && vaccineName) {
+  if (procedureType && vaccineName && vaccineField) {
     function toggleVaccineField() {
       const isVaccination = procedureType.value === 'Вакцинация';
 
+      vaccineField.hidden = !isVaccination;
       vaccineName.disabled = !isVaccination;
 
       if (!isVaccination) {

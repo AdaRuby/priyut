@@ -14,11 +14,11 @@
   <div class="row g-2 align-items-end">
     <div class="col-md-4">
       <label class="form-label small text-muted mb-1">Начало периода:</label>
-      <input type="date" name="date_from" value="{{ date_from }}" class="form-control">
+      <input type="date" name="date_from" value="{{ date_from }}" class="form-control" min="2025-01-01" max="2027-12-31">
     </div>
     <div class="col-md-4">
       <label class="form-label small text-muted mb-1">Окончание периода:</label>
-      <input type="date" name="date_to" value="{{ date_to }}" class="form-control">
+      <input type="date" name="date_to" value="{{ date_to }}" class="form-control" min="2025-01-01" max="2027-12-31">
     </div>
     <div class="col-md-4">
       <button type="submit" class="btn btn-primary w-100">Сформировать отчёты</button>
